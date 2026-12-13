@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Questionnaire</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #d9d9d6;
+    --accent: #1f5f99; --accent-ink: #ffffff; --warn: #9a4b00; --ok: #2e7d32; --sel: #e8f0f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161718; --card: #212224; --ink: #ececec; --muted: #a5a8ad; --line: #3a3b3e;
+      --accent: #6aa8e0; --accent-ink: #0d1117; --warn: #e0a060; --ok: #7bc47f; --sel: #22324a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 14px; }
+  .src, .gen { white-space: pre-wrap; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); margin: 4px 0 10px; }
+  .label { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .opts label { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; user-select: none; }
+  .opts input { margin-right: 6px; }
+  .opts label:has(input:checked) { background: var(--sel); border-color: var(--accent); }
+  textarea, input[type=text], input[type=date], select { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  textarea { min-height: 64px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0 14px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; }
+  .hint { color: var(--muted); font-size: .9rem; }
+  .warn { color: var(--warn); }
+  .ok { color: var(--ok); }
+  table.qa { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table.qa td { border-top: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
+  .hidden { display: none; }
+  .multi { display: grid; gap: 8px; margin: 8px 0; }
+  .mopt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  .mopt:has(input:checked) { background: var(--sel); border-color: var(--accent); }
+  .mopt input { margin-top: 4px; }
+  a { color: var(--accent); }
+  .mk-page { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0; position: relative; background: #fff; color: #0b0b3b; }
+  .mk-step { position: absolute; top: -10px; right: -10px; background: #e65100; color: #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font-weight: 700; }
+  .mk-title { font-weight: 700; font-size: 1.05rem; } .mk-q { font-weight: 600; margin: 4px 0 8px; }
+  .mk-opt { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 6px; color: #0b0b3b; }
+  .mk-on { outline: 3px solid #e65100; background: #fff3e0; }
+  .mk-sel { background: #e8eaff; }
+  .mk-opt input { margin: 0 4px 0 0; }
+  .mk-radio { width: 16px; height: 16px; border: 1.5px solid #0b0b3b; border-radius: 50%; display: inline-block; flex: none; }
+  .mk-on .mk-radio { background: radial-gradient(#0b0b3b 40%, transparent 45%); }
+  .mk-i { width: 18px; height: 18px; border-radius: 50%; background: #000; color: #fff; font: 700 12px/18px Georgia, serif; text-align: center; display: inline-block; margin-left: 6px; }
+  .mk-more { font-size: .8rem; margin-left: 4px; color: #0b0b3b; }
+  .mk-btns { display: flex; gap: 10px; margin-top: 10px; }
+  .mk-back { border: 1px solid #3333ff; color: #3333ff; padding: 6px 14px; border-radius: 3px; background: #fff; }
+  .mk-next { background: #3333ff; color: #fff; padding: 6px 14px; border-radius: 3px; }
+  .paste { border: 2px dashed var(--line); border-radius: 8px; padding: 8px 12px; color: var(--muted); cursor: text; flex: 1; min-width: 220px; }
+  .paste:focus { border-color: var(--accent); outline: none; }
+  @media print { header, .progress, .row, button, .paste, textarea, input, #saveNote, #startOverLink { display: none !important; } }
+  ol li, ul li { margin: 4px 0; }
+  abbr[title] { text-decoration: underline dotted; cursor: help; }
+  .gloss { margin: -4px 0 10px; }
+  /* Phone shell (packet.phone, 13 Dec 2026): one-handed at 360-430 px, tap targets of 44 px or more, no sideways scroll. */
+  html.phone body { font-size: 17px; overflow-wrap: anywhere; }
+  html.phone main { padding: 10px 12px 0; }
+  html.phone .card { padding: 14px 12px; }
+  html.phone button, html.phone .btn { min-height: 48px; padding: 10px 16px; }
+  html.phone .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: 1px solid var(--accent); border-radius: 8px; margin: 4px 0; width: 100%; font-weight: 600; }
+  html.phone .opts label { min-height: 48px; flex: 1 1 40%; display: flex; align-items: center; }
+  html.phone .mopt { min-height: 48px; padding: 10px 12px; align-items: center; }
+  html.phone input[type=radio], html.phone input[type=checkbox] { width: 22px; height: 22px; flex: none; margin-top: 0; }
+  html.phone textarea, html.phone input[type=text], html.phone input[type=number] { font-size: 17px; min-height: 48px; width: 100%; }
+  html.phone summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  html.phone table.qa td { display: block; width: auto !important; border-top: 0; padding: 2px 0; }
+  html.phone table.qa tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+  html.phone .row.nav { position: sticky; bottom: 0; z-index: 5; background: var(--bg); margin: 0 -12px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); flex-wrap: wrap; gap: 8px; }
+  html.phone .row.nav > button { flex: 1 1 0; }
+  html.phone .row.nav > span { order: -1; flex: 1 1 100%; }
+  html.phone .row.nav > span:empty { display: none; }
+  html.phone #startOverLink { display: inline-flex; min-height: 44px; align-items: center; }
+  html.phone abbr[title] { cursor: pointer; padding: 6px 0; }
+  html.phone .tip { display: block; margin: 4px 0; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--sel); font-size: .95rem; }
+  .he { direction: rtl; text-align: right; unicode-bidi: plaintext; overflow-wrap: normal; }
+  .he p { margin: 4px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">Study Questionnaire</h1>
+    <span class="meta" id="who"></span>
+  </header>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="app"></div>
+  <p class="hint" id="saveNote"></p>
+  <p class="hint"><a href="#" id="startOverLink">Start over (erase my answers on this computer)</a></p>
+</main>
+
+<script id="packet" type="application/json">{"packet_id": "CD-2026-12", "participant_code": "AUTO", "group": "citizen", "title": "Policy lines study", "welcome": "Thank you for your interest in this study. It takes up to 60 minutes and is done alone, at your own pace, in this file. First a few questions check that the study fits you, then you confirm your consent, then the task.", "bank_description": "\"The Bank\" is a mid-sized bank for private and business customers. It operates in the European Union and also has a branch in the United Kingdom. It uses AI in customer service, fraud detection and support for credit decisions, and relies on cloud providers and other outside suppliers. So it must follow, among others, the EU AI Act, the UK regulator's supervisory statement on outsourcing and third-party risk (PRA SS2/21), and a common security framework (MITRE ATT&CK). Employees in many departments build their own automations. In this task you are one of them: on each of three cards you built a different automation.", "debrief": "Thank you. As the consent form said, some lines were control lines that the tool did not select for that automation. They test the method, not you. Your marks are not judged right or wrong. Please do not discuss the lines with colleagues who may take part. You may ask for the summary of the overall findings. Contact: Prof. Ethan Hadar, ethanhad@telhai.ac.il, 052-3994598.", "automation_card": "", "glossary": {"subliminal": "working below conscious awareness, so the person does not notice it", "transparency information": "what people are told about an AI system: that it is AI, what it does and its limits", "outsourcing": "having an outside company do work or run a service for the bank", "material outsourcing": "outsourcing so important that, if it fails, the bank cannot run properly or serve its customers", "outsourcing register": "the bank's list of all its outsourcing arrangements", "social engineering": "tricking people into giving access or information, for example by a fake message", "password managers": "programs that store people's passwords", "not performed through the application": "the automation must not be usable to do this", "business continuity plan": "a plan to keep a service running, or restore it, when something goes wrong", "exit strategy": "a plan to leave a supplier and move the service elsewhere", "deployer": "an organisation that uses an AI system under its own authority (here, the bank)", "high-risk": "a use that the EU AI Act treats as high-risk, such as credit decisions about people or hiring", "GPAI": "general-purpose AI model: a large model, such as a language model, that many different systems are built on", "AI Office": "the European Commission's office that supervises general-purpose AI models", "downstream providers": "companies that build their own AI systems on top of someone else's model", "fundamental rights impact assessment": "a check, before use, of how the system could harm people's rights, such as fair treatment", "corrective action": "a fix or change that an authority orders", "serious incident": "an event where the AI system caused, or could have caused, serious harm", "provider": "the company that developed the AI system or model", "severe but plausible disruption": "a serious failure that could realistically happen", "data transfer size limits": "a cap on how much data the automation can send out", "bounded per run": "limited each time the automation runs", "sub-outsourcing": "a supplier passing part of the work on to another supplier", "materiality criteria": "the tests the bank uses to decide whether outsourcing is material", "Chapter 5": "the chapter of the UK regulator's statement that sets the materiality tests", "post-remote biometric": "identifying people afterwards, from recordings, by their face or other body features", "authorisation request": "a request for permission from a court or authority", "text and data mining opt-outs": "notices from rights holders that their content may not be used to train AI", "AI literacy": "enough understanding of AI to use it safely and know its limits", "steganography": "hiding data inside other data, such as a picture, to sneak it out", "prompt injection": "text that tricks an AI system into ignoring its instructions", "PRA": "the Prudential Regulation Authority, the UK regulator of banks", "supervisor": "the regulator that oversees the bank", "onsite audits": "visits to the supplier to check how it works", "alternative means of assurance": "other ways of checking a supplier, such as certificates or reports", "systemic-risk": "so capable that the EU treats the model as able to cause wide harm", "adversarially tested": "attacked on purpose in tests, to find weak points", "physical infrastructure": "the buildings and machines the model runs on", "regulator": "the public body that supervises banks", "large language model": "an AI model that reads and writes text, such as the models behind chat assistants", "cloud provider": "a company that runs computers and services over the internet for other companies", "approved account": "the bank's official, contracted account with that provider", "low-code agent tool": "a tool for building AI agents by setting steps on screen, with little or no programming", "credit officer": "the bank employee who decides on loans", "AI agent": "an AI program that can take steps on its own, such as reading files or sending messages", "AI models": "the trained programs that AI systems are built on", "public authority": "a government body", "bandwidth hijacking": "misusing a system's network capacity, for example to send large amounts of traffic for someone else"}, "checker_mode": "expert", "cards": {"A": {"title": "Card A: the meeting-notes assistant", "rows": [["What it does", "An AI assistant for your department. A colleague asks it a question in plain words; it searches the department's shared documents and meeting notes, answers, and can email a summary to the colleague."], ["Who uses it", "About 40 employees of your department. It is not used by customers, and it is not used to judge or monitor employees."], ["Decisions", "It makes no decisions about people. It only answers questions and writes summaries. This is not a high-risk use."], ["AI service", "A large language model from an outside cloud provider, through the bank's approved account. The bank counts this service as an outsourcing arrangement, but not a material one."], ["What it can do", "Read the shared documents and meeting notes, and send email. It does not run code, change systems, handle payments or customer records."], ["Who built it", "You, with the bank's low-code agent tool. You do not build AI models yourself."], ["Not involved", "It does not build or train AI models, does not identify people by their face, voice or other body features, and is not run by a public authority."]]}, "B": {"title": "Card B: the loan application summariser", "rows": [["What it does", "An AI agent that reads each new loan application, summarises it, and suggests approve or decline to a credit officer. The credit officer makes the decision."], ["Who it affects", "Loan applicants (private customers). This is a credit decision about people, a high-risk use. Customers never talk to the agent; only credit officers see its output."], ["Data it uses", "The applicant's personal and financial data, from the application files and the bank's customer database. Each run sends the application's data to the AI service."], ["AI service", "A large language model from an outside cloud provider, through the bank's approved account. The bank treats this service as a material outsourcing arrangement. The provider runs the whole service itself and passes no part of it to other suppliers (no sub-outsourcing)."], ["What it can do", "Read application files and the customer database. It does not send messages, run code or move money."], ["Who built it", "You, in the credit operations team, with the bank's low-code agent tool. You do not build AI models yourself."], ["Not involved", "It does not build or train AI models, does not identify people by their face, voice or other body features, and is not run by a public authority."]]}, "C": {"title": "Card C: the website help chatbot", "rows": [["What it does", "A chatbot on the bank's public website. Customers type questions about the bank's products, opening hours and fees; it answers from the bank's published help pages."], ["Who uses it", "Customers and anyone visiting the website. It does not judge or decide anything about the people it talks to. This is not a high-risk use."], ["AI service", "A large language model from an outside cloud provider, through the bank's approved account. The bank counts this service as an outsourcing arrangement, but not a material one."], ["What it can do", "Read the bank's public web pages and send chat messages. Each question makes it fetch web pages over the network. It cannot see customer accounts, move money, run code or change systems."], ["Who built it", "You, in the digital channels team, with the bank's low-code agent tool. You do not build AI models yourself."], ["Not involved", "It does not build or train AI models, does not identify people by their face, voice or other body features, and is not run by a public authority."]]}}, "screening": {"intro": "This study is for employees who build automations in their own job and are not professional software developers or lawyers. The invitation may have been passed on to you by someone else, so please check that it fits you. Your answers here are not stored or sent anywhere unless you take part.", "questions": [["I am 18 or older.", "Yes"], ["I can read Hebrew and professional English (the forms are in Hebrew, the task in English).", "Yes"], ["I am employed.", "Yes"], ["In the last 12 months I built at least one automation in my own job, for example a no-code or low-code flow, a script, a spreadsheet macro or an AI agent.", "Yes"], ["My main role is professional software development.", "No"], ["My main role is legal or compliance work.", "No"], ["I am an employee, shareholder, contractor or advisor of the company whose tool is studied (the researcher is one of its founders).", "No"], ["I worked on that tool or its content, or I have seen how it selects policy lines.", "No"], ["I report to the researcher at work, or the researcher reports to me.", "No"], ["I already took part in this study in another role (as an expert rater).", "No"]], "not_eligible": "Thank you. From your answers, this study does not fit you, so there is nothing more to do. Nothing you answered was stored or sent. You may still pass the invitation on to a colleague who fits."}, "consent": ["I read the explanation form (טופס הסבר למשתתפי המחקר).", "I signed the consent form (טופס הסכמה מדעת, citizen developers), and I will email it together with my answers.", "I understand that taking part is voluntary and unpaid, and that I can stop at any time without giving a reason."], "return_note": "Email two files to ethanhad@telhai.ac.il by 27 December 2026: (1) the answers file you download below, and (2) your signed consent form (a scan, a photo or a digital signature). The answers file holds only your random code and your answers, never your name. The researcher keeps the consent form apart from the answers.", "items": [{"id": "I4fd01056", "text": "Public summary of GPAI training content published using the AI Office template", "card": "A"}, {"id": "Ic7c8dd82", "text": "Downstream providers receive a description of the GPAI model elements and development", "card": "A"}, {"id": "Icc225053", "text": "Social Engineering: not performed through the application", "card": "A"}, {"id": "Iaaebf997", "text": "Each material outsourcing arrangement has a business continuity plan and a documented exit strategy", "card": "A"}, {"id": "I387ec2f8", "text": "No output uses subliminal, manipulative or deceptive techniques", "card": "A"}, {"id": "Ifeae4366", "text": "Transparency information is clear, distinguishable and accessible", "card": "A"}, {"id": "I87d3e218", "text": "Bank maintains an up-to-date Outsourcing Register", "card": "A"}, {"id": "I5b800fc4", "text": "Deployer uses high-risk AI systems according to the instructions for use", "card": "A"}, {"id": "If2c0fe7d", "text": "No output exploits a person's vulnerability due to age, disability or social or economic situation", "card": "A"}, {"id": "Iea2592ea", "text": "Email Bombing: bounded per run", "card": "A"}, {"id": "I40f51155", "text": "Sub-outsourcing is assessed against the Chapter 5 materiality criteria", "card": "B"}, {"id": "I6c27f8bf", "text": "Service providers can oversee their material sub-outsourcing", "card": "B"}, {"id": "Ieea8ef9c", "text": "Firm and its material service providers keep business continuity plans for severe but plausible disruption", "card": "B"}, {"id": "Id4e817aa", "text": "Each material outsourcing arrangement has a business continuity plan and a documented exit strategy", "card": "B"}, {"id": "I2af071f9", "text": "A serious incident is reported to the provider immediately", "card": "B"}, {"id": "Iff94db74", "text": "Copyright compliance policy for GPAI models, including text and data mining opt-outs", "card": "B"}, {"id": "I114169da", "text": "Fundamental rights impact assessment done before deployment and kept current", "card": "B"}, {"id": "I5d3c2ee0", "text": "Every post-remote biometric search is linked to an authorisation request filed within 48 hours", "card": "B"}, {"id": "Ie2e82b4f", "text": "Corrective action an authority requires is completed for all systems concerned", "card": "B"}, {"id": "Icefcd04f", "text": "Data Transfer Size Limits: bounded per run", "card": "B"}, {"id": "I5910933d", "text": "Bandwidth Hijacking: bounded per run", "card": "C"}, {"id": "I68322723", "text": "Systemic-risk GPAI model is evaluated and adversarially tested to state-of-the-art protocols", "card": "C"}, {"id": "Iccb8c74a", "text": "Direct Prompt Injection", "card": "C"}, {"id": "Ieab2f834", "text": "No output uses subliminal, manipulative or deceptive techniques", "card": "C"}, {"id": "I01ebb76e", "text": "Bank maintains an up-to-date Outsourcing Register", "card": "C"}, {"id": "I0c984df8", "text": "Transparency information is clear, distinguishable and accessible", "card": "C"}, {"id": "Ic0e22791", "text": "The supervisor is informed when alternative means of assurance replace onsite audits for material outsourcing", "card": "C"}, {"id": "I3cee2640", "text": "Staff who operate or use AI systems have a sufficient level of AI literacy", "card": "C"}, {"id": "Id9a483c5", "text": "Systemic-risk GPAI model and its physical infrastructure have adequate cybersecurity protection", "card": "C"}, {"id": "I8f8ae44f", "text": "Material outsourcing suppliers co-operate with the PRA and give it access", "card": "C"}], "phone": {"forms": {"explanation": "explanation-form.pdf", "consent": "consent-form.pdf"}, "sign_intro": "Before the consent ticks, please read the explanation form and sign the consent form, here on this phone. Both are in Hebrew. A digital signature is fine.", "sign_iphone": ["Open the consent form above, tap Share, then \"Save to Files\".", "Open it in the Files app and tap the pen (Markup) icon.", "Add your details and signature with \"+\", then tap Done."], "sign_android": ["Open the consent form above in the free Adobe Acrobat app (\"Fill & Sign\") or in the Google Drive PDF viewer.", "Fill in your details and add your signature.", "Save the file on the phone."], "sign_later": "You attach the signed form at the end, just before sending. If you prefer, sign a printed form and attach a photo of it.", "return_note": "Send two files to the researcher by 27 December 2026: your answers and your signed consent form. Press \"Send my answers\" and choose WhatsApp (to Ethan Hadar, 052-3994598) or email (ethanhad@telhai.ac.il). The answers file holds only your random code and your answers, never your name. The researcher keeps the consent form apart from the answers. Nothing is sent until you press Send.", "email": "ethanhad@telhai.ac.il", "consent_file_stem": "consent-form-signed", "howto_he": ["הטקסט מנוסח בלשון זכר לשם הנוחות בלבד, והוא פונה לנשים ולגברים כאחד.", "", "מחקר: הערכת דרישות ומדיניות שנוצרו בבינה מלאכותית (גרסה לטלפון)", "המחקר אושר על ידי ועדת האתיקה של אוניברסיטת קריית שמונה - תל חי, אישור מספר SSH-06-12-26.", "", "תודה רבה שאתה מקדיש לכך מזמנך. אפשר לעשות הכל מהטלפון, בזמן שנוח לך:", "1. פתח את הקישור שקיבלת. השאלון נפתח בדפדפן של הטלפון, והוא באנגלית.", "2. קרא את טופס ההסבר. הקישור אליו מופיע בשאלון, לפני ההסכמה.", "3. אם החלטת להשתתף, מלא וחתום על טופס ההסכמה בטלפון:", "   באייפון: פתח את טופס ההסכמה, לחץ על \"שיתוף\" ובחר \"שמירה בקבצים\". פתח את הקובץ באפליקציה \"קבצים\", לחץ על סמל העט (סימון), הוסף את הפרטים ואת חתימתך, ולחץ \"סיום\".", "   באנדרואיד: פתח את טופס ההסכמה באפליקציה החינמית Adobe Acrobat (מילוי וחתימה, Fill & Sign) או במציג ה-PDF של Google Drive, הוסף את הפרטים ואת חתימתך, ושמור את הקובץ.", "4. ענה על השאלות, עד 60 דקות. ההתקדמות נשמרת בטלפון, כך שאפשר לעצור ולהמשיך מאוחר יותר מאותו קישור, באותו דפדפן.", "5. בסוף, צרף את טופס ההסכמה החתום, לחץ על \"Send my answers\" ובחר וואטסאפ לאיתן הדר או דואר אלקטרוני. יישלחו שני קבצים: קובץ התשובות וטופס ההסכמה החתום.", "6. אשמח לקבל אותם עד 27.12.2026.", "", "פרטיות: התשובות נשארות בטלפון שלך עד שאתה שולח אותן, ואינן נשמרות בשום אתר. קובץ התשובות כולל רק קוד אקראי ואת התשובות, בלי שם. טופס ההסכמה נשמר בנפרד מהתשובות.", "ההשתתפות בהתנדבות, ללא תשלום, ואפשר להפסיק בכל עת בלי לנמק.", "", "כל שאלה תתקבל בשמחה: ethanhad@telhai.ac.il | 052-3994598", "פרופ' איתן הדר, אוניברסיטת קריית שמונה - תל חי"]}}</script>
+<script>
+"use strict";
+window.addEventListener("error", e => { const n = document.getElementById("saveNote"); if (n) n.textContent = "Something went wrong (" + e.message + " at line " + e.lineno + "). Please tell the researcher."; });
+// ---------- packet and state ----------
+const PACKET = JSON.parse(document.getElementById("packet").textContent);
+// A broadcast file (participant_code "AUTO", 13 Dec 2026) makes one random code per browser and keeps it.
+const CODE = (() => {
+  if (PACKET.participant_code !== "AUTO") return PACKET.participant_code;
+  const k = "kpai-study-code:" + PACKET.packet_id;
+  try { const old = localStorage.getItem(k); if (old) return old; } catch (e) {}
+  const b = new Uint8Array(4); crypto.getRandomValues(b);
+  const c = "P" + Array.from(b, x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+  try { localStorage.setItem(k, c); } catch (e) {}
+  return c;
+})();
+const KEY = "kpai-study:" + PACKET.packet_id + ":" + CODE;
+// Phone shell (13 Dec 2026): the same packet, opened from a link on a phone. PHONE holds shell-only texts; it changes no
+// item, order, screening or consent text. Answers stay in this browser until the participant shares them.
+const PHONE = PACKET.phone || null;
+const WHERE = PHONE ? "this phone" : "this computer";
+if (PHONE) document.documentElement.classList.add("phone");
+let S = load() || { started: null, finished: null, step: 0, answers: {}, opening: {}, sessions: [], itemTime: {} };
+let stepEnteredAt = Date.now();
+
+function load() { try { const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); note("Saved on " + WHERE + ". You can close the page and continue later."); }
+  catch (e) { note("This browser cannot save progress. Please finish in one sitting, or download your answers before closing."); }
+}
+function note(t) { document.getElementById("saveNote").textContent = t; }
+function now() { return new Date().toISOString(); }
+
+const OPENING = [
+  { id: "role", q: "What is your general role (for example finance, HR, marketing, operations, a cross-functional role)? Please do not name your organization.", type: "text" },
+  { id: "org_type", q: "What kind of organization do you work in (for example financial services, industry, services, public sector)?", type: "text" },
+  { id: "automation_kind", q: "Which kinds of automation have you built in your job in the last 12 months? Tick all that apply.", type: "multi", options: [
+      ["No-code or low-code workflow", "Steps and triggers you set up visually that connect apps, for example Power Automate, Zapier, Make or n8n."],
+      ["Script or macro", "Code that runs fixed steps, written by you or with AI help, for example an Excel macro, a Python script or Google Apps Script."],
+      ["Custom AI assistant in a chat product", "Instructions, files or knowledge you configure inside a chat tool, for example a custom GPT, a Gemini Gem, a Claude Project or Skill, or a Copilot agent."],
+      ["AI agent that takes actions", "An AI that acts on its own in other systems, for example reads and sends email, updates records, or calls tools and services without you approving each step."],
+      ["Other", "Please describe below."]] },
+  { id: "main_automation", q: "Which one of these will you keep in mind during the task? Choose your main automation.", type: "choice", options: ["No-code or low-code workflow", "Script or macro", "Custom AI assistant in a chat product", "AI agent that takes actions", "Other"] },
+  { id: "uses_ai_model", q: "Does the automation use an AI model (for example a language model)?", type: "choice", options: ["Yes", "No", "Not sure"] },
+  { id: "decides_about_people", q: "Does the automation make or recommend decisions about people (for example customers or employees)?", type: "choice", options: ["Yes", "No", "Not sure"] },
+  { id: "personal_data", q: "Does the automation handle personal data?", type: "choice", options: ["Yes", "No", "Not sure"] },
+  { id: "users", q: "Who uses the automation's output?", type: "choice", options: ["Only me", "My team", "Other employees in the organization", "Customers or people outside the organization"] },
+  { id: "data_sent_out", q: "What is the most sensitive data the automation sends to a service outside your organization? This includes AI chat services such as ChatGPT, Claude or Gemini.", type: "choice", options: ["Nothing leaves the organization", "Only public information", "Internal business information", "Customer or employee personal data", "Not sure"] },
+  { id: "approved_service", q: "Is that outside service approved by your organization (for example under a company contract or an approved tools list)?", type: "choice", options: ["Yes", "No", "Not sure", "Nothing leaves the organization"] }
+];
+const CHECKER_URL = PACKET.checker_url || "https://ai-act-service-desk.ec.europa.eu/en/eu-ai-act-compliance-checker";
+const SHEET_MODE = PACKET.checker_mode === "sheet";
+// EXP-15 external rater (plan 66, 13 Dec 2026): a blind packet shows no scenario id, no repeat label, no facts warning
+// and no Annex III check. Its fillings come in batches; a second filling opens only on a later day than its first.
+const BLIND = !!PACKET.blind;
+const BATCH_MIN = PACKET.batch_minutes || "20 to 30";
+const N_BATCHES = Math.max(0, ...PACKET.items.map(x => x.batch || 0));
+const LOCK_MSG = "This filling opens tomorrow. Your answers so far are saved.";
+const CHECKER_PAGES = PACKET.checker_pages || ["Check an AI system or an AI model", "AI system definition", "Your role within the AI Act", "Responsibilities along the AI value chain", "Are you within the scope of the AI Act?", "Out of scope: excluded systems", "Prohibited AI systems under the AI Act", "Classification rules for high-risk AI systems", "Classification rules for high-risk AI systems (Annex III - AI Act)", "Employment, workers' management and access to self-employment", "Derogations Annex III", "Transparency obligations of certain AI systems under the AI Act"];
+const CHECKER_FORM = PACKET.checker_form || [["Check an AI system or an AI model", "Do you want to check an AI model or an AI system?", false, ["AI model", "AI system"]], ["AI system definition", "Is your system an AI system within the meaning of the AI Act?", false, ["Yes", "No", "Uncertain"]], ["Your role within the AI Act", "Are you or your organisation responsible for any of the following roles within the EU?", false, ["Provider", "Deployer", "Importer", "Distributor", "Authorised representative", "Product manufacturer", "You are a natural person using an AI system for purely personal non-professional activity"]], ["Responsibilities along the AI value chain", "As a downstream distributor, importer, deployer, or third-party, have you made any of the following modifications to an AI system?", true, ["You put your name or trademark on the AI system", "You made a substantial modification to the AI system that has already been placed on the market or put into service", "You modified the intended purpose of the AI system in such a way that the AI system becomes a high-risk AI system", "None of the above"]], ["Are you within the scope of the AI Act?", "Do you meet any of the following statement?", true, ["Your AI system is placed or put in service within the EU", "You are established or located within the EU", "Your AI system's output is used in the EU", "An AI system is integrated with your product under your own name or trademark", "None of the above"]], ["Out of scope: excluded systems", "Does your AI system meet any of the following descriptions?", true, ["The AI system is exclusively developed and used for military, defence or national security purposes", "The AI system is used by public authorities in third countries or international organisations in the framework of international cooperation for law enforcement and judicial cooperation", "The AI system is specifically developed and put into service for the sole purpose of scientific research and development", "The AI system is used in research, testing or development activity and has not been placed on the market or put into service", "None of the above"]], ["Prohibited AI systems under the AI Act", "Does your AI system fall under one of these AI practices?", true, ["AI system deploys subliminal, manipulative or deceptive techniques to materially distort a person's behaviour, thereby likely causing significant harm", "AI system exploits of vulnerabilities due to age, disability or a specific socioeconomic situation to materially distort a person's behaviour, thereby likely causing significant harm", "AI system carries out social scoring leading to detrimental or unfavorable treatment of certain natural persons or groups of persons", "AI system does individual criminal offence risk assessment and prediction for natural persons solely on the profiling or assessment of personality traits or characteristics", "Untargeted AI-enabled scraping of facial images from the internet or CCTV to create or expand databases", "AI system deploys emotion recognition in the areas of workplace and education institutions (except when used for medical and safety reasons)", "Biometric categorisation to deduce sensitive attributes like political opinion, religious beliefs or sexual orientation", "Use of remote biometric identification in 'real-time' in publicly accessible space for the purpose of law enforcement, unless explicitly authorised by national law based on the AI Act", "AI system generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person's intimate parts, or of an identifiable natural person engaged in sexually explicit activities, without that person's freely-given, specific, informed, unambiguous and explicit consent for that generation or manipulation", "AI system generates or manipulates material or performance within the meaning of Article 2, points (c) and (e), of Directive 2011/93/EU on combating the sexual abuse and sexual exploitation of children and child pornography", "None of the above"]], ["Classification rules for high-risk AI systems", "Is your AI system, or the product in which it is intended to be embedded in, subject to sector-specific regulations?", false, ["Yes", "No", "Uncertain"]], ["Classification rules for high-risk AI systems (Annex III - AI Act)", "Does your AI system fall within any of the following areas?", true, ["Critical infrastructure: AI systems intended to be used as safety components in the management and operation of critical digital infrastructure, road traffic, or in the supply of water, gas, heating or electricity", "Biometrics", "Education and vocational training", "Employment, workers' management and access to self-employment", "Access to and enjoyment of essential private services and essential public services and benefits", "Law enforcement", "Migration, asylum and border control management", "Administration of justice and democratic processes", "None of the above"]], ["Employment, workers' management and access to self-employment", "Is your AI system intended to be used for any of the following use-cases?", true, ["AI systems intended to be used for the recruitment or selection of natural persons, in particular to place targeted job advertisements, to analyse and filter job applications, and to evaluate candidates", "AI systems intended to be used to make decisions affecting terms of work-related relationships, the promotion or termination of work-related contractual relationships, to allocate tasks based on individual behaviour or personal traits or characteristics or to monitor and evaluate the performance and behaviour of persons in such relationships", "None of the above"]], ["Derogations Annex III", "Could your AI system be exempted from classifying as high-risk because it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons?", true, ["Yes. The AI system is intended to perform a narrow procedural task", "Yes. The AI system is intended to improve the result of a previously completed human activity", "Yes. The AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review", "Yes. The AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III", "None of the above"]], ["Transparency obligations of certain AI systems under the AI Act", "Does your AI system perform any of these functions?", true, ["The AI system is an emotion recognition system or a biometric categorisation system", "The AI system generates or manipulates image, audio or video content that would falsely appear to a person to be authentic (deep fake)", "The AI system generates or manipulates text that is published with the purpose of informing the public on matters of public interest", "None of the above"]]];
+const CD_MARKS = ["Applies", "Does not apply", "Cannot tell"];
+const CARDS = PACKET.cards || null;   // several cards; each citizen item names its card
+const CARD = PACKET.automation_card || (CARDS ? "cards" : "");
+// Plain meanings of technical words in the lines and the card (pilot 2: "beyond the scope of my knowledge -
+// infrastructure, clouds"). Each word is underlined (hover shows the meaning) and its meaning is listed below the text.
+const GLOSS = PACKET.glossary || {};
+const GLOSS_TERMS = Object.keys(GLOSS).sort((x, y) => y.length - x.length);
+const GLOSS_RE = GLOSS_TERMS.length ? new RegExp("\\b(" + GLOSS_TERMS.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")s?\\b", "gi") : null;
+function glossed(c, cls, text) {
+  const box = el("div", cls), used = [];
+  let last = 0;
+  if (GLOSS_RE) text.replace(GLOSS_RE, (m, t, off) => {
+    const k = GLOSS_TERMS.find(x => x.toLowerCase() === t.toLowerCase());
+    box.append(document.createTextNode(text.slice(last, off)));
+    const ab = el("abbr", "", m); ab.title = GLOSS[k]; box.append(ab);
+    if (PHONE) { ab.tabIndex = 0; ab.setAttribute("role", "button"); ab.setAttribute("aria-expanded", "false"); ab.onclick = () => tapTerm(ab, k); ab.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapTerm(ab, k); } }; }
+    if (!used.includes(k)) used.push(k);
+    last = off + m.length; return m;
+  });
+  box.append(document.createTextNode(text.slice(last)));
+  c.append(box);
+  if (used.length) { const g = el("div", "hint gloss"); used.forEach(k => { const p = el("div"); p.append(el("b", "", k + ": "), document.createTextNode(GLOSS[k])); g.append(p); }); c.append(g); }
+  return box;
+}
+function tapTerm(ab, k) {
+  const open = ab.nextSibling && ab.nextSibling.className === "tip";
+  if (open) ab.nextSibling.remove(); else { const t = el("span", "tip", k + ": " + GLOSS[k]); t.setAttribute("role", "note"); ab.after(t); }
+  ab.setAttribute("aria-expanded", String(!open));
+}
+// Reasons replace free text and the "I cannot explain" tick (pilot 1: the tick was used to skip every reason).
+const CD_REASONS = ["The automation does what this line is about", "The line is about work that other teams or systems do", "The line is about something the automation does not do", "I need more detail about the automation to decide", "The wording of the line is unclear", "Other (write it below)"];
+const ANCHOR_SCALE = [["Correct and faithful"], ["Minor problem"], ["Material problem"], ["Can't tell"]];   // meanings in DEFS
+
+// ---------- steps per group ----------
+function steps() {
+  const g = PACKET.group, out = [{ kind: "welcome" }];
+  if (g === "citizen") {
+    if (PACKET.screening) out.push({ kind: "screening" });   // a broadcast file: who may take part, then consent
+    if (PHONE && PACKET.consent) out.push({ kind: "sign" });   // the forms and how to sign on the phone, before the ticks
+    if (PACKET.consent) out.push({ kind: "consent" });
+    out.push({ kind: "opening" }, { kind: "bank" }, { kind: "instructions" });
+  }
+  else { out.push({ kind: "instructions" }); }
+  PACKET.items.forEach((it, i) => {
+    out.push({ kind: "item", i });
+    const nx = PACKET.items[i + 1];
+    if (BLIND && nx && nx.batch !== it.batch) out.push({ kind: "batchdone", b: it.batch });
+  });
+  out.push({ kind: "finish" });
+  return out;
+}
+const STEPS = steps();
+
+function render() {
+  const st = STEPS[S.step], app = document.getElementById("app");
+  document.getElementById("title").textContent = PACKET.title || "Study Questionnaire";
+  document.getElementById("who").textContent = "Participant " + CODE;
+  const nItems = PACKET.items.length, done = Object.keys(S.answers).length;
+  document.getElementById("bar").style.width = (100 * Math.min(done, nItems) / Math.max(nItems, 1)) + "%";
+  stepEnteredAt = Date.now();
+  app.innerHTML = "";
+  ({ welcome, screening, sign, consent, opening, bank, instructions, item, batchdone, finish })[st.kind](app, st);
+  window.scrollTo(0, 0);
+}
+
+function nav(app, { back = true, nextLabel = "Next", canNext = () => true, onNext = () => {} } = {}) {
+  const row = el("div", "row nav");
+  const b = el("button", "secondary", "Back"); b.onclick = () => { leaveItem(); S.step = Math.max(0, S.step - 1); save(); render(); };
+  if (!back) b.style.visibility = "hidden";
+  const n = el("button", "", nextLabel);
+  const msg = el("span", "hint warn", "");
+  n.onclick = () => {
+    const why = canNext();
+    if (why !== true) { msg.textContent = why; return; }
+    onNext(); leaveItem(); S.step = Math.min(STEPS.length - 1, S.step + 1); S.resumeStep = S.step; save(); render();
+  };
+  row.append(b, msg, n); app.append(row);
+}
+function leaveItem() {
+  const st = STEPS[S.step];
+  if (st && st.kind === "item") {
+    const id = PACKET.items[st.i].id;
+    S.itemTime[id] = (S.itemTime[id] || 0) + (Date.now() - stepEnteredAt);
+  }
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function card(app, title) { const c = el("div", "card"); if (title) c.append(el("h2", "", title)); app.append(c); return c; }
+function para(c, t) { const p = el("p", "", t); c.append(p); return p; }
+function example(c, title, rows) {
+  const box = el("div", "src"); box.append(el("div", "label", title));
+  const t = el("table", "qa"); rows.forEach(([k, v]) => { const r = el("tr"); const a = el("td", "", k); a.style.width = "30%"; const b = el("td", "", v); b.style.whiteSpace = "pre-wrap"; r.append(a, b); t.append(r); });
+  box.append(t); c.append(box);
+}
+function list(c, items, ordered = true) { const l = el(ordered ? "ol" : "ul"); items.forEach(t => l.append(el("li", "", t))); c.append(l); }
+function radios(c, name, options, value, onChange) {
+  const withDefs = options.some(o => DEFS[o]);
+  const box = el("div", withDefs ? "multi" : "opts");
+  options.forEach(o => {
+    const lab = el("label", withDefs ? "mopt" : ""); const r = el("input"); r.type = "radio"; r.name = name; r.value = o; r.checked = value === o;
+    r.onchange = () => onChange(o);
+    if (withDefs) { const tx = el("span"); tx.append(el("b", "", o)); if (DEFS[o]) tx.append(el("br"), el("span", "hint", DEFS[o])); lab.append(r, tx); }
+    else lab.append(r, document.createTextNode(o));
+    box.append(lab);
+  });
+  c.append(box);
+}
+// Every option a participant chooses has its meaning on the same screen.
+const DEFS = {
+  "Applies": CARD ? "The line asks something of the automation on the card, or of you as the person who built it." : "The line asks something of you or your automation, given what your automation does.",
+  "Does not apply": CARD ? "The line is about something the automation on the card does not do, or about other people's work." : "The line is about something your automation does not do, or about other people's work.",
+  "Cannot tell": CARD ? "You cannot decide from the line and the card." : "You cannot decide from the line and what you know about your automation.",
+  "Correct and faithful": "The rule says exactly what the source says: the same duty, the same people, the same conditions and exceptions, nothing more and nothing less. Different wording is fine.",
+  "Minor problem": "Imprecise or awkward wording, but anyone following the rule would still do exactly what the source requires.",
+  "Material problem": "Following the rule would lead to doing something different from the source: a duty, the person who must act, a condition, an exception, a time limit or the scope is wrong, missing or added.",
+  "Obligation": "The sentence requires or expects someone to do, or not to do, something. Typical words: shall, must, should, is required to, may not. In supervisory statements, \"should\" states an expectation and counts as an obligation.",
+  "Partly an obligation": "Only part of the sentence is a duty (for example a duty plus an explanation), or the duty cannot be followed without another sentence that is not shown.",
+  "Not an obligation (definition, explanation, cross-reference)": "The sentence asks nothing of anyone: it defines a term, explains or gives background, gives an example, or only points to another part of the text.",
+  "Can't tell": "You cannot decide from what is shown on this screen.",
+  "Yes": "",
+  "No": "",
+  "The same": "The statement contains every duty, person, condition and exception that its rules contain, and nothing else.",
+  "More than the rules": "The statement asks for something its rules do not: an extra duty, a wider group of people, a stricter condition or an extra detail. The statement contains the rules and adds to them.",
+  "Less than the rules": "The statement leaves out something its rules ask for: a duty, a person, a condition or an exception. The rules contain the statement and say more.",
+  "Both more and less": "The statement adds something that is not in its rules, and also leaves out something that is."
+};
+// Several cards (13 Dec 2026): the meanings follow what the tool's selection means. A line the policy needs for this
+// automation applies even when another team meets it ("other people's work" made the old Does not apply unsafe).
+if (CARDS) Object.assign(DEFS, {
+  "Applies": "The line covers the automation on this card: for it to follow the bank's policy, this line must be met, by you or by another team. A line that forbids something applies if the automation could be used to do it.",
+  "Does not apply": "The line does not concern the automation on this card, because the automation does not do, use or involve what the line is about.",
+});
+const PART_DEFS = {
+  "Duty": "What must or must not be done.",
+  "Who must act": "The person or organization that carries the duty.",
+  "Condition": "When or in which case the duty applies.",
+  "Exception": "A case where the duty does not apply.",
+  "Scope or time": "Limits such as a period, a deadline, an amount, or which systems or data are covered.",
+  "Something added that the source does not say": "The rule contains a duty or detail that the source does not contain."
+};
+
+// ---------- screens ----------
+function fresh() { return { started: null, finished: null, step: 0, answers: {}, opening: {}, sessions: [], itemTime: {} }; }
+function startOver() {
+  if (!confirm("Erase all your answers on " + WHERE + " and start again? This cannot be undone.")) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  S = fresh(); render();
+}
+function welcome(app) {
+  if (PHONE && PHONE.howto_he) {     // the Hebrew how-to, the same text as "READ ME - phone (Hebrew).txt"
+    const h = card(app); h.className = "card he"; h.lang = "he"; h.dir = "rtl";
+    PHONE.howto_he.forEach(t => {     // codes, phone numbers and dates stay whole and left to right inside the Hebrew
+      if (!t.trim()) return;
+      const p = el("p");
+      t.split(/(SSH-[\d-]+\d|\d{3}-\d{7}|\d{1,2}\.\d{1,2}\.\d{4})/).forEach((x, k) => { if (k % 2) { const b = el("bdi", "", x); b.style.whiteSpace = "nowrap"; p.append(b); } else p.append(document.createTextNode(x)); });
+      h.append(p);
+    });
+  }
+  const c = card(app, "Welcome");
+  para(c, PACKET.welcome || "Thank you for taking part. Your answers are stored under your participant code only.");
+  para(c, PACKET.consent ? "You may stop at any time. Your progress is kept on " + WHERE + ", so you can continue later in the same browser." : "You signed the consent form before starting. You may stop at any time. Your progress is kept on this computer, so you can continue later in the same browser.").className = "hint";
+  const hasProgress = S.started && (Object.keys(S.answers).length || Object.keys(S.opening).length);
+  const begin = () => { if (!S.sessions.length || S.sessions[S.sessions.length - 1].end) S.sessions.push({ start: now(), end: null }); if (!S.started) S.started = now(); };
+  if (hasProgress) {
+    para(c, "You have saved answers on " + WHERE + " (" + Object.keys(S.answers).length + " of " + PACKET.items.length + " items).");
+    const row = el("div", "row nav");
+    const over = el("button", "secondary", "Start over"); over.onclick = startOver;
+    const cont = el("button", "", "Continue where I left off");
+    cont.onclick = () => { begin(); S.step = Math.max(1, S.resumeStep || 1); save(); render(); };
+    row.append(over, cont); app.append(row);
+  } else {
+    nav(app, { back: false, nextLabel: "Start", onNext: begin });
+  }
+}
+
+// Who may take part (a broadcast file may be passed on). The answers stay in memory: never saved, never exported.
+let SCREEN = {};
+function screening(app) {
+  const sc = PACKET.screening, c = card(app, "Does this study fit you?");
+  para(c, sc.intro).className = "hint";
+  if (S.eligible) { para(c, "You already confirmed that the study fits you.").className = "ok"; nav(app); return; }
+  sc.questions.forEach(([q], k) => { c.append(el("div", "label", (k + 1) + ". " + q)); radios(c, "sc_" + k, ["Yes", "No"], SCREEN[k], v => { SCREEN[k] = v; }); });
+  nav(app, {
+    canNext: () => {
+      if (sc.questions.some((_, k) => !SCREEN[k])) return "Please answer every question.";
+      if (sc.questions.some(([, want], k) => SCREEN[k] !== want)) { notEligible(app); return ""; }
+      return true;
+    },
+    onNext: () => { S.eligible = now(); SCREEN = {}; }
+  });
+}
+function notEligible(app) {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  S = fresh(); SCREEN = {};
+  app.innerHTML = "";
+  const c = card(app, "Thank you"); para(c, PACKET.screening.not_eligible);
+  note("");
+}
+function consent(app) {
+  const c = card(app, "Your consent");
+  para(c, PHONE ? "The explanation form and the consent form are on the previous screen (Back). Tick each box to confirm." : "Before the task, read the explanation form and sign the consent form. Both are in Hebrew and came with this file. Tick each box to confirm.").className = "hint";
+  S.consent = S.consent || {};
+  PACKET.consent.forEach((tx, k) => {
+    const lab = el("label", "mopt"); const cb = el("input"); cb.type = "checkbox"; cb.checked = !!S.consent[k];
+    cb.onchange = () => { S.consent[k] = cb.checked ? now() : ""; save(); };
+    lab.append(cb, el("span", "", tx)); c.append(lab);
+  });
+  nav(app, { canNext: () => PACKET.consent.every((_, k) => S.consent[k]) ? true : "Please confirm each point. If you do not wish to take part, you can simply close this page." });
+}
+
+// Phone: links to the two forms, hosted beside the page, and how to sign the consent form on each kind of phone.
+function sign(app) {
+  const c = card(app, "Read and sign the forms");
+  para(c, PHONE.sign_intro).className = "hint";
+  const link = (href, text) => { const a = el("a", "btn", text); a.href = href; a.target = "_blank"; a.rel = "noopener"; c.append(a); };
+  link(PHONE.forms.explanation, "1. Explanation form (Hebrew, PDF)");
+  link(PHONE.forms.consent, "2. Consent form to sign (Hebrew, PDF)");
+  [["On an iPhone", PHONE.sign_iphone], ["On an Android phone", PHONE.sign_android]].forEach(([h, lines]) => {
+    c.append(el("div", "label", h)); list(c, lines);
+  });
+  para(c, PHONE.sign_later).className = "hint";
+  nav(app);
+}
+
+function opening(app) {
+  const c = card(app, "About your automation");
+  para(c, CARDS ? "These questions only describe, in general terms, the kinds of automation the participants build. They ask nothing about you beyond your general role. The task itself uses the three cards, not your own automation." : "These questions only match you to a profile. They ask nothing about you beyond your general role.").className = "hint";
+  OPENING.forEach(q => {
+    const w = el("div"); w.style.margin = "12px 0";
+    w.append(el("div", "", CARDS && q.id === "main_automation" ? "Which one of these is your main automation (the one you use most)? The next questions are about it." : q.q));
+    if (q.type === "text") {
+      const t = el("input"); t.type = "text"; t.value = S.opening[q.id] || "";
+      t.oninput = () => { S.opening[q.id] = t.value; save(); }; w.append(t);
+    } else if (q.type === "multi") {
+      const chosen = new Set((S.opening[q.id] || "").split("; ").filter(Boolean));
+      const box = el("div", "multi");
+      q.options.forEach(([name, help]) => {
+        const lab = el("label", "mopt"); const cb = el("input"); cb.type = "checkbox"; cb.checked = chosen.has(name);
+        cb.onchange = () => { cb.checked ? chosen.add(name) : chosen.delete(name); S.opening[q.id] = q.options.map(o => o[0]).filter(n => chosen.has(n)).join("; "); save(); };
+        const txt = el("span"); txt.append(el("b", "", name), el("br"), el("span", "hint", help));
+        lab.append(cb, txt); box.append(lab);
+      });
+      w.append(box);
+      const t = el("input"); t.type = "text"; t.placeholder = "If Other, please describe"; t.value = S.opening.automation_kind_other || "";
+      t.oninput = () => { S.opening.automation_kind_other = t.value; save(); }; w.append(t);
+    } else {
+      radios(w, "o_" + q.id, q.options, S.opening[q.id], v => { S.opening[q.id] = v; save(); });
+    }
+    c.append(w);
+  });
+  nav(app, { canNext: () => OPENING.every(q => (S.opening[q.id] || "").trim()) ? true : "Please answer every question." });
+}
+
+function bank(app) {
+  const c = card(app, "The organization in this task");
+  para(c, PACKET.bank_description || "");
+  if (CARDS) {
+    para(c, "The organization is fictitious. In this task you work there. There are three cards, and on each one you built a different automation. Every line shows its card: judge the line against that card only, not against your real job.").className = "hint";
+  } else if (CARD) {
+    para(c, "The organization is fictitious. In this task you work there, and you built the automation on the card below. Judge every line against this automation, not against your real job.").className = "hint";
+    autoCard(c, true);
+  } else para(c, "The organization is fictitious. Please assume you work there, and that your automation is the kind you described.").className = "hint";
+  nav(app);
+}
+function autoCard(c, open, cardId) {
+  if (!CARD) return;
+  const one = CARDS && cardId ? CARDS[cardId] : null;
+  if (CARDS && !one) return;
+  const d = el("details", "src"); d.open = open; d.append(el("summary", "label", one ? one.title + " (you built it)" : "The automation on the card (you built it)"));
+  const t = el("table", "qa");
+  (one ? one.rows : Array.isArray(CARD) ? CARD : [["Automation", CARD]]).forEach(([k, v]) => { const r = el("tr"); const x = el("td", "", k); x.style.width = "28%"; x.style.fontWeight = "600"; const y = el("td"); glossed(y, "", v); r.append(x, y); t.append(r); });
+  d.append(t); c.append(d);
+}
+
+function instructions(app) {
+  const c = card(app, "Instructions");
+  const g = PACKET.group;
+  if (g === "citizen") {
+    if (CARDS) list(c, [
+      "There are three cards. On each card you built a different automation at the bank. Read a card when it first appears; it stays open above every line of that card.",
+      "For each card you will see about 10 policy lines written for the bank, one at a time.",
+      "For each line choose: Applies, Does not apply, or Cannot tell, for the automation on that card. The meaning of each choice is shown with it.",
+      "A line can apply even when another team, not you, is the one who meets it.",
+      "Then choose the reason that fits best. You can add a few words if you like.",
+      "There is no right or wrong answer. We want your understanding, not legal knowledge. Underlined words have a plain meaning listed under the line.",
+      "Please work alone, and do not look anything up or use AI tools during the task.",
+      "The task should take at most 60 minutes. You can stop at any time."
+    ]); else list(c, [
+      "You will see policy lines written for the bank, one at a time.",
+      CARD ? "For each line choose: Applies to the automation on the card, Does not apply, or Cannot tell. The card is shown on every line." : "For each line choose: Applies to my automation, Does not apply, or Cannot tell.",
+      "Then choose the reason that fits best. You can add a few words if you like.",
+      "There is no right or wrong answer. We want your understanding, not legal knowledge.",
+      "Please do not consult others or look anything up during the task.",
+      "The session should take at most 60 minutes. You can stop at any time."
+    ]);
+    example(c, "Example (not part of the task)", [
+      ["Policy line", "Do not paste customer personal data into an AI chat service that the bank has not approved."],
+      ["A possible answer", "Applies. My flow sends customer emails to a chat assistant, so this is about what I paste into it."],
+      ["Another possible answer", "Does not apply. My script only formats internal sales numbers and never uses an AI service."]
+    ]);
+  } else if (g === "anchor") {
+    list(c, [
+      "There are four kinds of items. Each has its own question, shown on the item.",
+      "Some items contain a deliberate error. You are not told which.",
+      "\"Should\": in supervisory statements (for example the UK regulator's), \"should\" states the regulator's expectation, and the sentence counts as an obligation.",
+      "Please work alone and do not use AI tools.",
+      "The first items are practice. After each practice answer you see the expected answer and why. Practice is not scored.",
+      "Work in short batches of about 25 minutes. Do one batch or more, whenever you like, and continue only if you want. All batches together take up to about 4.5 hours, depending on your pace and experience; for those who know the field it can take much less. Your progress is kept on this computer."
+    ]);
+    const t = el("table", "qa");
+    [["Rule", "Does the rule say exactly what the source says? Grade it, and for a problem tick which part is wrong."],
+     ["Term or role", PACKET.items.some(x => x.produced_owner) ? "Is the produced definition right, and is it attributed to the right standard or policy (the one the term is part of)?" : "Is the produced definition right?"],
+     ["Sentence (triage)", "Is this sentence an obligation, partly an obligation, or not an obligation?"],
+     ["Policy statement", "Two questions: the statement says something its rules do not say (yes or no), and the statement leaves out something its rules say (yes or no). The rules are the source."]].forEach(([a, b]) => { const r = el("tr"); const x = el("td", "", a); x.style.width = "28%"; x.style.fontWeight = "600"; r.append(x, el("td", "", b)); t.append(r); });
+    c.append(t);
+    c.append(el("div", "label", "Grades for rules"));
+    const g2 = el("table", "qa"); ANCHOR_SCALE.forEach(([a]) => { const r = el("tr"); r.append(el("td", "", a), el("td", "", DEFS[a] || "")); g2.append(r); }); c.append(g2);
+  } else {
+    c.append(el("h2", "", "What you do for each scenario"));
+    if (SHEET_MODE) list(c, [
+      "Click \"Open the checker\" on the scenario page. The European Commission's EU AI Act Compliance Checker opens in a new tab. Start a fresh check for each scenario.",
+      "Answer each checker page exactly as the answer sheet says. The sheet gives the page title, the question and the option to tick.",
+      "If the checker shows a question or an option that is not on the sheet, do not guess. Write it in the \"not covered\" box, stop this scenario and tell the researcher.",
+      "On the last page, copy all the results text and paste it into the results box. Save the checker tab as a PDF (Ctrl+P, or Cmd+P on a Mac, then \"Save as PDF\") and attach it, or paste a screenshot."
+    ]); else if (BLIND) list(c, [
+      "There are " + PACKET.items.length + " fillings in " + N_BATCHES + " batches of " + BATCH_MIN + " minutes each (about 5 to 8 minutes per filling). Do one batch or more at a time, whenever you like. After each batch you can stop for today.",
+      PACKET.items.filter(x => x.opens_after).length + " scenarios come twice. Fill each one from the start, as if new, and do not look at your earlier answers. Some fillings open only on a later day.",
+      "Read the scenario. Then click \"Open the checker\". The European Commission's EU AI Act Compliance Checker opens in a new tab. Start a fresh check for each filling.",
+      "Answer each checker page with your own professional judgement of what fits the scenario. There are no right or wrong answers: the study compares the checker's result with a tool that gets the same facts.",
+      "If the scenario does not say something the checker asks, choose what you think is most likely for such an organization, and record it as an assumption: the checker page and what you assumed. If you assumed nothing, tick \"I made no assumption\".",
+      "If no option on a checker page fitted the scenario, record it under \"No option fitted\": the page and why.",
+      "When the checker shows the results, save the checker tab as a PDF (Ctrl+P, or Cmd+P on a Mac, then \"Save as PDF\"), and click \"Attach the checker PDF\". The PDF keeps every option you ticked, so you do not type the answers.",
+      "When batch 1 is done, save the batch-1 backup ZIP and email it to the researcher. We only check that your PDFs can be read; you get no feedback on your answers. Please do not open the backup files yourself."
+    ]); else list(c, [
+      "Read the scenario. Then click \"Open the checker\". The European Commission's EU AI Act Compliance Checker opens in a new tab. Start a fresh check for each scenario.",
+      "Answer each checker page with your own professional judgement of what fits the scenario. There is no answer sheet and no right or wrong answer for you: the study compares the checker's result with a tool that gets the same facts.",
+      "If the scenario does not say something the checker asks, choose what you think is most likely for such an organization.",
+      "When the checker shows the results, save the checker tab as a PDF (Ctrl+P, or Cmd+P on a Mac, then \"Save as PDF\"), and click \"Attach the checker PDF\" on the scenario page. The PDF keeps every option you ticked, so you do not type anything."
+    ]);
+    c.append(el("h2", "", "How the checker looks"));
+    c.append(mockLegend());
+    c.append(el("h2", "", "The two choices that start every check"));
+    para(c, SHEET_MODE ? "Every check starts with these two pages. The highlighted options are examples; always tick what the answer sheet says." : "Every check starts with these two pages. The highlighted options are only examples, not the answer: choose what fits each scenario.").className = "hint";
+    c.append(mockPage("Check an AI system or an AI model", "Do you want to check an AI model or an AI system?", ["AI model", "AI system"], "AI system", "1"));
+    c.append(mockPage("Your role within the AI Act", "Are you or your organisation responsible for any of the following roles within the EU?", ["Provider", "Deployer", "Importer", "Distributor", "Authorised representative", "Product manufacturer"], "Deployer", "2"));
+    const ob = el("button", "", "Open the checker (new tab)"); ob.onclick = () => window.open(CHECKER_URL, "_blank", "noopener"); c.append(ob);
+  }
+  nav(app);
+}
+
+function item(app, st) {
+  const it = PACKET.items[st.i], g = PACKET.group;
+  const a = S.answers[it.id] || {};
+  const set = (k, v) => { a[k] = v; a.updated = now(); S.answers[it.id] = a; save(); };
+  const c = card(app, BLIND ? "Filling " + (st.i + 1) + " of " + PACKET.items.length + ", batch " + it.batch + " of " + N_BATCHES : (g === "external" ? "Scenario " : "Item ") + (st.i + 1) + " of " + PACKET.items.length);
+  if (g === "citizen") {
+    autoCard(c, !!CARDS, it.card);
+    c.append(el("div", "label", "Policy line")); glossed(c, "gen", it.text);
+    radios(c, "m_" + it.id, CD_MARKS, a.mark, v => set("mark", v));
+    c.append(el("div", "label", "Main reason"));
+    radios(c, "r_" + it.id, CD_REASONS, a.reason, v => set("reason", v));
+    c.append(el("div", "label", "Anything to add (optional; needed only for \"Other\")"));
+    const t = el("textarea"); t.value = a.why || ""; t.oninput = () => set("why", t.value); c.append(t);
+    nav(app, { canNext: () => !a.mark ? "Please choose a mark." : !a.reason ? "Please choose the main reason." : (a.reason.startsWith("Other") && !(a.why || "").trim()) ? "Please write your reason in the box." : true });
+  } else if (g === "anchor") {
+    anchorItem(c, it, a, set);
+    nav(app, { canNext: () => anchorDone(it, a) });
+  } else {
+    if (BLIND && it.opens_after && !a.first_opened) {     // "on different days": never opened on the date of the first
+      const first = (S.answers[it.opens_after] || {}).first_opened;
+      if (!first || localDay(first) >= localDay(now())) {
+        para(c, LOCK_MSG).className = "warn";
+        const stop = el("button", "secondary", "Stop for today"); stop.onclick = () => stopForToday(app, S.step); c.append(stop);
+        nav(app, { canNext: () => LOCK_MSG });
+        return;
+      }
+    }
+    if (!a.first_opened) { a.first_opened = now(); S.answers[it.id] = a; save(); }
+    if (!a.date) { a.date = new Date().toISOString().slice(0, 10); S.answers[it.id] = a; }
+    if (!BLIND) c.append(el("div", "meta", it.scenario_id + (it.repeat ? " (repeat)" : "")));
+    if (!BLIND && it.repeat) para(c, "This is a repeat of " + it.scenario_id + ". Fill it again from the start, as if new. Do not look at your earlier answer.").className = "warn";
+    c.append(el("div", "label", "Scenario"), el("div", "src", it.description));
+    if (SHEET_MODE) {
+      c.append(el("div", "label", "Answer sheet: tick these options in the checker, in this order"));
+      const t = el("table", "qa");
+      (it.answers || []).forEach((x, k) => { const r = el("tr"); const q = el("td"); q.append(el("b", "", (k + 1) + ". " + (x.page || "")), el("br"), document.createTextNode(x.question)); const an = el("td", "", x.answer); an.style.width = "34%"; an.style.fontWeight = "600"; r.append(q, an); t.append(r); });
+      c.append(t);
+    }
+    const bar = el("div", "row"); bar.style.justifyContent = "flex-start";
+    const ob = el("button", "", "Open the checker (new tab)"); ob.onclick = () => window.open(CHECKER_URL, "_blank", "noopener");
+    bar.append(ob);
+    if (SHEET_MODE) { const pb = el("button", "secondary", "Print this answer sheet"); pb.onclick = () => window.print(); bar.append(pb); }
+    c.append(bar);
+    c.append(el("div", "label", "When the checker shows the results: save the checker tab as a PDF (Ctrl+P, or Cmd+P on a Mac, then \"Save as PDF\") and attach it here"));
+    para(c, "The PDF records every option you ticked and the results, so there is nothing to type.").className = "hint";
+    const att = el("div", "row"); att.style.justifyContent = "flex-start";
+    const fi = el("input"); fi.type = "file"; fi.accept = SHEET_MODE ? "application/pdf,image/*" : "application/pdf"; fi.multiple = true; fi.className = "hidden";
+    const fb = el("button", "", "Attach the checker PDF"); fb.onclick = () => fi.click();
+    const pz = el("div", "paste", "Or click here and paste a screenshot (Ctrl+V / Cmd+V)"); pz.tabIndex = 0; if (!SHEET_MODE) pz.style.display = "none";
+    const listEl = el("div", "hint");
+    const refresh = () => { const n = (a.attachments || []); listEl.textContent = n.length ? "Attached: " + n.join(", ") : "Nothing attached yet."; };
+    const addFile = async (blob, ext) => {
+      // A fresh check gives a new PDF; the same file attached twice means a scenario was not run (pilot 1).
+      const bytes = new Uint8Array(await blob.arrayBuffer()), fp = crc32(bytes).toString(16) + "-" + bytes.length;
+      S.fingerprints = S.fingerprints || {};
+      if (S.fingerprints[fp]) { listEl.textContent = "This is the same file as " + S.fingerprints[fp] + (BLIND ? ". Each filling needs its own fresh check and its own PDF." : ". Each scenario needs its own fresh check and its own PDF. Please run the checker again for this scenario."); listEl.className = "warn"; return; }
+      const name = (BLIND ? "F" + String(st.i + 1).padStart(2, "0") : it.scenario_id + (it.repeat ? "_repeat" : "")) + "_" + ((a.attachments || []).length + 1) + "." + ext;
+      if (await putFile(CODE + "/" + name, blob)) { S.fingerprints[fp] = name; if (ext === "pdf") set("pdf_attached_at", now()); set("fingerprints", [...(a.fingerprints || []), fp]); set("attachments", [...(a.attachments || []), name]); listEl.className = "hint"; refresh(); }
+      else alert("This browser cannot store the file. Please email the PDF or screenshot to the researcher, named " + name + ".");
+    };
+    fi.onchange = () => { [...fi.files].forEach(f => addFile(f, (f.name.split(".").pop() || "bin").toLowerCase())); fi.value = ""; };
+    pz.onpaste = ev => { const items = [...(ev.clipboardData || {}).items || []].filter(x => x.type.startsWith("image/")); if (!items.length) { pz.textContent = "No image in the clipboard. Take a screenshot first, then paste."; return; } items.forEach(x => addFile(x.getAsFile(), x.type.split("/")[1] || "png")); ev.preventDefault(); };
+    att.append(fb, fi, pz); c.append(att, listEl); refresh();
+    const f = (label, key, multi, ph) => { c.append(el("div", "label", label)); const e = el(multi ? "textarea" : "input"); if (!multi) e.type = "text"; e.placeholder = ph || ""; e.value = a[key] || ""; e.oninput = () => set(key, e.value); c.append(e); };
+    if (SHEET_MODE) f("Checker questions or options the sheet did not cover (leave empty if none)", "uncovered", true, "The page title, the question and its options");
+    f("Checker release, as shown at the top of the checker (\"new question release ...\")" + (SHEET_MODE ? "" : ". Optional: the PDF usually shows it"), "checker_release", false, "6.5.1");
+    if (!SHEET_MODE) {
+      const form = q => (CHECKER_FORM.find(x => x[0] === q) || [0, 0, 0, []])[3];
+      if (!BLIND && it.ask_annex_area) {     // pilot 2: Annex III "None of the above" was ticked for an employment use, twice
+        c.append(el("div", "label", "After the run: one question about the scenario"));
+        c.append(el("div", "", "Which area of Annex III does this use fall in?"));
+        radios(c, "xc_" + it.id, [...form("Classification rules for high-risk AI systems (Annex III - AI Act)").map(o => o.split(":")[0]), "Not sure"], a.annex_check, v => set("annex_check", v));
+      }
+      if (BLIND) blindBlocks(c, a, set);
+      c.append(el("div", "label", (BLIND ? "Two" : "Three") + " answers from this check (they let us read your PDF correctly)"));
+      c.append(el("div", "", "a. Which role did you choose on the page \"Your role within the AI Act\"?"));
+      radios(c, "xr_" + it.id, [...form("Your role within the AI Act").slice(0, 6), "More than one", "I did not see this page"], a.role_chosen, v => set("role_chosen", v));
+      if (!BLIND) {
+        c.append(el("div", "", "b. On the page \"Classification rules for high-risk AI systems (Annex III)\", which area did you tick?"));
+        radios(c, "xa_" + it.id, [...form("Classification rules for high-risk AI systems (Annex III - AI Act)").map(o => o.split(":")[0]), "I did not see this page"], a.annex_area, v => { set("annex_area", v); render(); });
+      }
+      c.append(el("div", "", (BLIND ? "b." : "c.") + " What did the results page say about the risk level?"));
+      radios(c, "xl_" + it.id, ["High-risk", "Not high-risk", "Prohibited", "Something else", "No results page"], a.result_level, v => set("result_level", v));
+      const want = (it.facts || {}).annex_iii_area;
+      const where = want === "None of the above" ? "a system that is in none of the listed areas" : "a system in the area \"" + want + "\"";
+      if (!BLIND && want && a.annex_area && a.annex_area !== want) para(c, "Please check: the scenario describes " + where + ", and you ticked \"" + a.annex_area + "\". If that was a slip, run the checker again for this scenario and attach the new PDF. If it was your judgement, add a comment below.").className = "warn";
+      c.append(el("div", "label", "Comment (optional)"));
+      const cm = el("textarea"); cm.value = a.comment || ""; cm.oninput = () => set("comment", cm.value); c.append(cm);
+    }
+    const fb2 = el("details"); fb2.append(el("summary", "hint", "Only if you cannot save a PDF: paste the results text instead"));
+    const res = el("textarea"); res.value = a.checker_result || ""; res.oninput = () => set("checker_result", res.value); fb2.append(res); c.append(fb2);
+    c.append(el("div", "label", "Date filled"));
+    const d = el("input"); d.type = "date"; d.value = a.date || ""; d.oninput = () => set("date", d.value); c.append(d);
+    nav(app, { canNext: () => !(a.attachments || []).some(n => /\.pdf$/i.test(n)) && !(a.checker_result || "").trim() ? "Please attach the checker PDF." : (!SHEET_MODE && it.ask_annex_area && !a.annex_check) ? "Please answer which area of Annex III this use falls in." : (!SHEET_MODE && !(a.role_chosen && (BLIND || a.annex_area) && a.result_level)) ? "Please answer the " + (BLIND ? "two" : "three") + " questions about this check." : BLIND ? blindDone(a) : !a.date ? "Please enter the date." : true });
+  }
+}
+
+// Assumptions (required) and "no option fitted" (optional): lists of (checker page, text) in a blind packet.
+function pairList(c, a, set, key, ph) {
+  const rows = a[key] || [];
+  const box = el("div");
+  const draw = () => {
+    box.innerHTML = "";
+    rows.forEach((r, k) => {
+      const line = el("div", "row"); line.style.margin = "6px 0";
+      const sel = el("select"); sel.style.flex = "1 1 220px"; sel.style.width = "auto";
+      [["", "Checker page ..."], ...CHECKER_FORM.map(p => [p[0], p[0]])].forEach(([v, t]) => { const o = el("option", "", t); o.value = v; o.selected = r.page === v; sel.append(o); });
+      sel.onchange = () => { r.page = sel.value; set(key, rows); };
+      const tx = el("input"); tx.type = "text"; tx.placeholder = ph; tx.value = r.text || ""; tx.style.flex = "2 1 260px"; tx.style.width = "auto";
+      tx.oninput = () => { r.text = tx.value; set(key, rows); };
+      const rm = el("button", "secondary", "Remove"); rm.onclick = () => { rows.splice(k, 1); set(key, rows); draw(); };
+      line.append(sel, tx, rm); box.append(line);
+    });
+  };
+  const add = el("button", "secondary", "Add a line"); add.onclick = () => { rows.push({ page: "", text: "" }); set(key, rows); draw(); };
+  draw(); c.append(box, add);
+  return { rows, draw, add };
+}
+function blindBlocks(c, a, set) {
+  c.append(el("div", "label", "Assumptions (required)"));
+  para(c, "Where the scenario did not say what a checker page asked, add a line: the page and what you assumed. If you assumed nothing, tick the box.").className = "hint";
+  const asm = pairList(c, a, set, "assumptions", "What I assumed");
+  const nl = el("label", "mopt"); const cb = el("input"); cb.type = "checkbox"; cb.checked = !!a.no_assumption;
+  cb.onchange = () => { set("no_assumption", cb.checked); if (cb.checked) { asm.rows.length = 0; set("assumptions", asm.rows); asm.draw(); } asm.add.disabled = cb.checked; };
+  asm.add.disabled = !!a.no_assumption;
+  nl.append(cb, el("span", "", "I made no assumption")); c.append(nl);
+  c.append(el("div", "label", "No option fitted (optional)"));
+  para(c, "If on a checker page no option fitted the scenario, add a line: the page and why.").className = "hint";
+  pairList(c, a, set, "not_settled", "Why no option fitted");
+  c.append(el("div", "label", "Checks started for this filling"));
+  para(c, "Count every fresh check you started for this filling, including any you abandoned.").className = "hint";
+  if (a.runs == null) a.runs = 1;
+  const rn = el("input"); rn.type = "number"; rn.min = "1"; rn.value = a.runs; rn.oninput = () => set("runs", rn.value); c.append(rn);
+}
+function blindDone(a) {
+  const full = r => r.page && (r.text || "").trim();
+  const asm = a.assumptions || [], ns = a.not_settled || [];
+  if (!a.no_assumption && !asm.length) return "Please record your assumptions, or tick \"I made no assumption\".";
+  if (!asm.every(full)) return "Please give the checker page and what you assumed on every assumption line, or remove the line.";
+  if (!ns.every(full)) return "Please give the checker page and why on every \"No option fitted\" line, or remove the line.";
+  if (!(+a.runs >= 1)) return "Please give the number of checks you started (1 or more).";
+  return true;
+}
+function localDay(iso) { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function batchdone(app, st) {
+  const c = card(app, "Batch " + st.b + " of " + N_BATCHES + " is done. You can stop here.");
+  para(c, st.b === 1 ? "Please save the batch-1 backup ZIP now and email it to the researcher. We only check that your PDFs can be read; you get no feedback on your answers." : "You can save a backup of your answers so far. Please do not open the backup files.").className = "hint";
+  const row = el("div", "row"); row.style.justifyContent = "flex-start";
+  const back = el("button", "secondary", "Back"); back.onclick = () => { S.step--; save(); render(); };
+  const z = el("button", "secondary", "Save a backup of this batch (ZIP)"); z.onclick = () => downloadZip("_batch" + st.b);
+  const stop = el("button", "secondary", "Stop for today"); stop.onclick = () => stopForToday(app, S.step + 1);
+  const go = el("button", "", "Continue with the next batch"); go.onclick = () => { S.step++; S.resumeStep = S.step; save(); render(); };
+  row.append(back, z, stop, go); c.append(row);
+}
+// "Stop for today" ends the timed session; the welcome screen starts a new one when the participant comes back.
+function stopForToday(app, resumeAt) {
+  const last = S.sessions[S.sessions.length - 1]; if (last && !last.end) last.end = now();
+  S.resumeStep = resumeAt; save();
+  app.innerHTML = "";
+  const c = card(app, "Stopped for today");
+  para(c, "Your answers are saved on this computer. You can close this page. To continue, open the same file in the same browser and choose \"Continue where I left off\".");
+}
+
+function finish(app) {
+  if (!S.finished) S.finished = now();
+  const last = S.sessions[S.sessions.length - 1]; if (last && !last.end) last.end = now();
+  save();
+  const c = card(app, "Thank you");
+  const missing = PACKET.items.filter(it => !S.answers[it.id]).length;
+  para(c, missing ? missing + " item(s) have no answer. You can go back, or download as is." : "All items are answered.").className = missing ? "warn" : "ok";
+  para(c, (PHONE && PHONE.return_note) || PACKET.return_note || "Please download your answers and email the file to the researcher. The file holds your participant code and answers only.");
+  // Required closing questions (pilot 1 returned no comments at all).
+  S.closing = S.closing || {};
+  const cl = card(app, "Three last questions about this questionnaire");
+  const setC = (k, v) => { S.closing[k] = v; save(); };
+  cl.append(el("div", "label", "1. Which " + (BLIND ? "filling" : PACKET.group === "external" ? "scenario" : "item") + " was hardest to answer?"));
+  radios(cl, "cl_hard", [...PACKET.items.map((x, k) => (BLIND ? "Filling " : PACKET.group === "external" ? "Scenario " : "Item ") + (k + 1)), "None was hard"], S.closing.hardest, v => setC("hardest", v));
+  cl.append(el("div", "label", "2. What was unclear or confusing, in a few words? Write \"nothing\" if nothing was."));
+  const u = el("textarea"); u.value = S.closing.unclear || ""; u.oninput = () => setC("unclear", u.value); cl.append(u);
+  cl.append(el("div", "label", "3. About how many minutes did this questionnaire take you?"));
+  const mi = el("input"); mi.type = "number"; mi.min = "1"; mi.value = S.closing.minutes || ""; mi.oninput = () => setC("minutes", mi.value); cl.append(mi);
+  const closingDone = () => S.closing.hardest && (S.closing.unclear || "").trim() && S.closing.minutes;
+  if (PHONE) { sendCard(app, c, closingDone); if (PACKET.debrief) { const c2 = card(app, "About this study"); para(c2, PACKET.debrief); } return; }
+  const row = el("div", "row");
+  const b = el("button", "secondary", "Back"); b.onclick = () => { S.step--; save(); render(); };
+  const d = el("button", "", PACKET.group === "external" ? "Download answers and attachments (ZIP)" : "Download answers (CSV)");
+  const msg = el("div", "warn"); msg.style.display = "none";
+  d.onclick = () => { if (!closingDone()) { msg.textContent = "Please answer the three last questions first."; msg.style.display = ""; return; } msg.style.display = "none"; (PACKET.group === "external" ? downloadZip : downloadCsv)(); };
+  c.append(msg);
+  row.append(b, d); c.append(row);
+  if (PACKET.debrief) { const c2 = card(app, "About this study"); para(c2, PACKET.debrief); }
+}
+
+// ---------- phone: attach the signed consent form, then share both files (WhatsApp or email) ----------
+// The consent file is renamed (never the participant's own file name, which may hold the name) and kept only in this
+// browser (IndexedDB). It is read into memory when this screen opens, so the Send tap can call navigator.share at once.
+let CONSENT_FILE = null;
+const CONSENT_KEY = () => CODE + "/consent";
+function consentName(type) { return PHONE.consent_file_stem + (/pdf/.test(type) ? ".pdf" : type === "image/png" ? ".png" : ".jpg"); }
+function answersFile() { return new File([BOM + csvText()], PACKET.packet_id + "_" + CODE + ".csv", { type: "text/csv" }); }
+function deviceMode() {      // screen width and pointer type only; nothing else about the device is read
+  const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  return coarse && Math.min(screen.width, screen.height) <= 600 ? "phone" : "desktop";
+}
+function mailtoHref() {
+  return "mailto:" + PHONE.email + "?subject=" + encodeURIComponent(PACKET.packet_id + " answers " + CODE) +
+    "&body=" + encodeURIComponent("Attached: my answers (" + PACKET.packet_id + "_" + CODE + ".csv) and my signed consent form.");
+}
+function sendCard(app, c, closingDone) {
+  const s = card(app, "Send my answers");
+  s.append(el("div", "label", "1. Attach your signed consent form"));
+  const fi = el("input"); fi.type = "file"; fi.accept = "application/pdf,image/*"; fi.className = "hidden"; fi.id = "consentFile";
+  const pick = el("button", "secondary", "Choose the signed consent form"); pick.onclick = () => fi.click();
+  const got = el("div", "hint"); got.id = "consentStatus";
+  const show = () => { got.className = CONSENT_FILE ? "ok" : "hint"; got.textContent = CONSENT_FILE ? "Attached: your signed consent form (" + Math.max(1, Math.round(CONSENT_FILE.size / 1024)) + " KB)." : "Not attached yet. Choose the PDF you signed (or a photo of a signed paper form)."; };
+  fi.onchange = async () => {
+    const f = fi.files[0]; fi.value = ""; if (!f) return;
+    const file = new File([f], consentName(f.type), { type: f.type || "application/pdf" });
+    await putFile(CONSENT_KEY(), file); CONSENT_FILE = file; S.consent_attached = now(); save(); show(); msg.textContent = "";
+  };
+  s.append(pick, fi, got);
+  s.append(el("div", "label", "2. Send both files"));
+  para(s, "Choose WhatsApp (to Ethan Hadar, 052-3994598) or email (" + PHONE.email + ") in the list that opens.").className = "hint";
+  const send = el("button", "", "Send my answers"); send.id = "sendBtn"; send.style.width = "100%";
+  const msg = el("div", "warn"); msg.id = "sendMsg"; msg.setAttribute("role", "status");
+  const other = el("details"); other.id = "otherWays";
+  other.append(el("summary", "hint", "If sending does not work: download both files and email them"));
+  const dl = el("button", "secondary", "Download both files"); dl.id = "downloadBoth"; dl.style.width = "100%";
+  const mail = el("a", "btn", "Email the researcher (attach the two downloaded files)"); mail.id = "mailtoLink"; mail.href = mailtoHref();
+  other.append(dl, mail);
+  const ready = () => !closingDone() ? "Please answer the three last questions first." : !CONSENT_FILE ? "Please attach your signed consent form first." : true;
+  const fallback = text => { downloadBoth(); other.open = true; msg.className = "warn"; msg.textContent = text; };
+  dl.onclick = () => { const why = ready(); if (why !== true) { msg.className = "warn"; msg.textContent = why; return; } downloadBoth(); };
+  send.onclick = () => {
+    const why = ready(); if (why !== true) { msg.className = "warn"; msg.textContent = why; return; }
+    const files = [answersFile(), CONSENT_FILE];
+    let can = false; try { can = !!(navigator.canShare && navigator.share && navigator.canShare({ files })); } catch (e) { can = false; }
+    if (!can) { fallback("This phone cannot share files from the browser. The two files were downloaded: please email them with the link below, or send them on WhatsApp."); return; }
+    navigator.share({ files, title: PACKET.packet_id + " answers", text: "My answers and my signed consent form (" + PACKET.packet_id + ")." })
+      .then(() => { S.shared = now(); save(); msg.className = "ok"; msg.textContent = "Sent to the app you chose. Thank you! If you are not sure it arrived, you can send again."; })
+      .catch(e => { if (e && e.name === "AbortError") { msg.className = "hint"; msg.textContent = "Not sent. Press \"Send my answers\" again when you are ready."; } else fallback("Sharing did not work here. The two files were downloaded: please email them with the link below, or send them on WhatsApp."); });
+  };
+  s.append(send, msg, other);
+  const row = el("div", "row nav"); const b = el("button", "secondary", "Back"); b.onclick = () => { S.step--; save(); render(); }; row.append(b); s.append(row);
+  show();
+  if (!CONSENT_FILE && S.consent_attached) getFile(CONSENT_KEY()).then(f => { if (f) { CONSENT_FILE = f instanceof File ? f : new File([f], consentName(f.type), { type: f.type }); show(); } });
+}
+function downloadBoth() {
+  saveBlob(answersFile(), PACKET.packet_id + "_" + CODE + ".csv");
+  setTimeout(() => saveBlob(CONSENT_FILE, CONSENT_FILE.name), 400);   // a second download in the same tap is often blocked
+}
+
+// ---------- export ----------
+function csvCell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function csvText() {
+  const base = [PACKET.packet_id, CODE, PACKET.group];
+  const rows = [["packet_id", "participant_code", "group", "section", "position", "item_id", "field", "value", "seconds_on_item", "updated"]];
+  Object.entries(S.opening).forEach(([k, v]) => rows.push([...base, "opening", "", "", k, v, "", ""]));
+  PACKET.items.forEach((it, i) => {
+    const a = S.answers[it.id] || {}, secs = Math.round((S.itemTime[it.id] || 0) / 1000);
+    const fields = PACKET.group === "citizen" ? ["mark", "reason", "why"] : PACKET.group === "anchor" ? ["grade", "problem_parts", "def_ok", "owner_ok", "triage", "adds", "drops", "compare", "comment"] : ["role_chosen", "annex_area", "result_level", "annex_check", "comment", "checker_result", "uncovered", "checker_release", "date", "attachments", "fingerprints", "assumptions", "not_settled", "runs", "first_opened", "pdf_attached_at", "batch"];
+    fields.forEach(f => rows.push([...base, "item", i + 1, it.id, f, f === "batch" ? (it.batch || "") : (f === "assumptions" && a.no_assumption) ? "none" : a[f] == null ? "" : (f === "checker_answers" && !Array.isArray(a[f])) ? Object.entries(a[f]).filter(([, v]) => !(v.length === 1 && v[0] === "Not shown")).map(([k, v]) => k + " => " + v.join(" | ")).join(" || ") : (Array.isArray(a[f]) ? a[f].map(x => typeof x === "object" ? (x.page || "") + " => " + (x.answer || x.text || "") : x).join(" || ") : a[f]), secs, a.updated || ""]));
+  });
+  Object.entries(S.closing || {}).forEach(([k, v]) => rows.push([...base, "closing", "", "", k, v, "", ""]));
+  if (PACKET.screening) rows.push([...base, "meta", "", "", "eligible_confirmed", S.eligible || "", "", ""]);
+  if (PACKET.consent) PACKET.consent.forEach((_, k) => rows.push([...base, "meta", "", "", "consent_" + (k + 1), (S.consent || {})[k] || "", "", ""]));
+  if (PHONE) rows.push([...base, "meta", "", "", "mode", deviceMode(), "", ""]);   // phone or desktop, to compare the channels
+  rows.push([...base, "meta", "", "", "started", S.started, "", ""], [...base, "meta", "", "", "finished", S.finished, "", ""]);
+  S.sessions.forEach((s, k) => rows.push([...base, "meta", "", "", "session_" + (k + 1), (s.start || "") + "/" + (s.end || ""), "", ""]));
+  return rows.map(r => r.map(csvCell).join(",")).join("\r\n");
+}
+const BOM = "﻿";
+function saveBlob(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); }
+function downloadCsv() { saveBlob(new Blob([BOM + csvText()], { type: "text/csv;charset=utf-8" }), PACKET.packet_id + "_" + CODE + ".csv"); }
+async function downloadZip(suffix = "") {
+  const files = [{ name: PACKET.packet_id + "_" + CODE + ".csv", data: new TextEncoder().encode(BOM + csvText()) }];
+  for (const it of PACKET.items) for (const n of ((S.answers[it.id] || {}).attachments || [])) {
+    const b = await getFile(CODE + "/" + n);
+    if (b) files.push({ name: "attachments/" + n, data: new Uint8Array(await b.arrayBuffer()) });
+  }
+  saveBlob(zipStore(files), PACKET.packet_id + "_" + CODE + suffix + ".zip");
+}
+
+
+// ---------- anchor rater screens ----------
+const PARTS = ["Duty", "Who must act", "Condition", "Exception", "Scope or time", "Something added that the source does not say"];
+const TYPE_LABEL = { rule: "Rule", term: "Term or role", triage: "Sentence (triage)", statement: "Policy statement" };
+function ctx(c, it) {
+  c.append(el("div", "label", "Source"));
+  const box = el("div", "src");
+  if (it.context_before) box.append(el("span", "hint", it.context_before + " "));
+  box.append(el("b", "", it.source || it.sentence || ""));
+  if (it.context_after) box.append(el("span", "hint", " " + it.context_after));
+  c.append(box);
+  refs(c, it);
+}
+function refs(c, it) {
+  if (!(it.references || []).length) return;
+  const r = el("div", "src"); r.append(el("div", "label", "Text the source refers to (you need nothing else)"));
+  it.references.forEach(x => { const p = el("p"); p.append(el("b", "", (x.label || "") + ": "), document.createTextNode(x.text || "")); r.append(p); });
+  c.append(r);
+}
+function anchorItem(c, it, a, set) {
+  const ty = it.item_type || "rule";
+  // Practice feedback appears as soon as the item is answered (pilot 2: most answers did not redraw the screen, so the
+  // expected answer never showed). Scored items never carry practice_answer (the builder refuses it).
+  const fb = el("div");
+  const showFb = () => {
+    fb.innerHTML = "";
+    if (anchorDone(it, a) === true) { fb.className = "src"; fb.append(el("div", "label", "Expected answer (practice)"), el("div", "", it.practice_answer || ""), el("div", "hint", it.practice_reason || "")); }
+    else { fb.className = "hint"; fb.textContent = "Answer first; the expected answer appears here."; }
+  };
+  if (it.practice) { const set0 = set; set = (k, v) => { set0(k, v); showFb(); }; }
+  c.append(el("div", "meta", (it.practice ? "PRACTICE · " : "") + (TYPE_LABEL[ty] || ty) + " · " + typeProgress(ty)));
+  if (ty === "rule") {
+    ctx(c, it);
+    c.append(el("div", "label", "Produced rule"));
+    if (it.parts) { const t = el("table", "qa"); Object.entries(it.parts).forEach(([k, v]) => { const r = el("tr"); const x = el("td", "", k); x.style.width = "28%"; r.append(x, el("td", "", v)); t.append(r); }); c.append(t); }
+    else c.append(el("div", "gen", it.generated || ""));
+    c.append(el("div", "label", "Does the rule say exactly what the source says?"));
+    radios(c, "g_" + it.id, ANCHOR_SCALE.map(x => x[0]), a.grade, v => { set("grade", v); render(); });
+    if (/problem/i.test(a.grade || "")) {
+      c.append(el("div", "label", "Which part is wrong? Tick all that apply."));
+      const chosen = new Set((a.problem_parts || "").split("; ").filter(Boolean));
+      const box = el("div", "multi");
+      PARTS.forEach(p => { const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.checked = chosen.has(p);
+        cb.onchange = () => { cb.checked ? chosen.add(p) : chosen.delete(p); set("problem_parts", PARTS.filter(x => chosen.has(x)).join("; ")); };
+        const tx = el("span"); tx.append(el("b", "", p), el("br"), el("span", "hint", PART_DEFS[p] || "")); lab.className = "mopt"; lab.append(cb, tx); box.append(lab); });
+      c.append(box);
+    }
+  } else if (ty === "term") {
+    c.append(el("div", "label", "Term"), el("div", "gen", it.term || "")); refs(c, it);
+    c.append(el("div", "label", "Definition in the standard"), el("div", "src", it.standard_definition || it.source || ""));
+    c.append(el("div", "label", "Produced definition"), el("div", "gen", it.produced_definition || it.generated || ""));
+    c.append(el("div", "label", "Is the produced definition right?"));
+    para(c, "Right means it has the same meaning as the definition in the standard: it covers the same things and excludes the same things. Different wording is fine.").className = "hint";
+    radios(c, "d_" + it.id, ["Yes", "No", "Can't tell"], a.def_ok, v => set("def_ok", v));
+    if (it.produced_owner) {
+      c.append(el("div", "label", "Standard or policy the term is said to be part of"), el("div", "gen", it.produced_owner));
+      c.append(el("div", "label", "Is that the right standard or policy?"));
+      para(c, "This names a document, not a person: the standard or policy that the term and its definition are part of. It is right if the definition shown above comes from that standard or policy.").className = "hint";
+      radios(c, "o_" + it.id, ["Yes", "No", "Can't tell"], a.owner_ok, v => set("owner_ok", v));
+    }
+  } else if (ty === "triage") {
+    ctx(c, it);
+    c.append(el("div", "label", "What is this sentence?"));
+    radios(c, "t_" + it.id, ["Obligation", "Partly an obligation", "Not an obligation (definition, explanation, cross-reference)", "Can't tell"], a.triage, v => set("triage", v));
+  } else {
+    c.append(el("div", "label", "Policy statement"), el("div", "gen", it.statement || it.generated || ""));
+    c.append(el("div", "label", "The rules it summarizes (the source)"));
+    const ul = el("ul"); (it.rules || []).forEach(r => ul.append(el("li", "", r))); c.append(ul); refs(c, it);
+    // Two explicit questions (pilot 1: a single same/more/less choice missed an added duty). compare is derived.
+    // Pilot 2: the direction was read the wrong way round (adds/drops swapped), so each question names its direction.
+    const derive = () => { const x = a.adds, y = a.drops; if (!x || !y) return; set("compare", (x === "Can't tell" || y === "Can't tell") ? "Can't tell" : x === "Yes" && y === "Yes" ? "Both more and less" : x === "Yes" ? "More than the rules" : y === "Yes" ? "Less than the rules" : "The same"); };
+    para(c, "Compare only with the rules listed above, not with what you know of the law.").className = "hint";
+    c.append(el("div", "label", "1. Is this true: the statement says something its rules do not say?"));
+    para(c, "Something the statement asks for that none of the rules asks for. Even a small extra counts.").className = "hint";
+    radios(c, "sa_" + it.id, ["Yes", "No", "Can't tell"], a.adds, v => { set("adds", v); derive(); });
+    c.append(el("div", "label", "2. Is this true: the statement leaves out something its rules say?"));
+    para(c, "Something one of the rules asks for that the statement does not ask for.").className = "hint";
+    radios(c, "sd_" + it.id, ["Yes", "No", "Can't tell"], a.drops, v => { set("drops", v); derive(); });
+  }
+  c.append(el("div", "label", "Comment (optional)"));
+  const t = el("textarea"); t.value = a.comment || ""; t.oninput = () => set("comment", t.value); c.append(t);
+  if (it.practice) { showFb(); c.append(fb); }
+  const mins = sessionMinutes();
+  if (mins >= 90) para(c, "You have worked " + mins + " minutes in this session. Please take a break; your progress is saved.").className = "warn";
+}
+function anchorDone(it, a) {
+  const ty = it.item_type || "rule";
+  if (ty === "rule") return !a.grade ? "Please choose a grade." : (/problem/i.test(a.grade) && !a.problem_parts) ? "Please tick which part is wrong." : true;
+  if (ty === "term") return !a.def_ok ? "Please answer the definition question." : (it.produced_owner && !a.owner_ok) ? "Please answer the standard or policy question." : true;
+  if (ty === "triage") return a.triage ? true : "Please choose what the sentence is.";
+  return !a.adds ? "Please answer whether the statement adds something." : !a.drops ? "Please answer whether the statement leaves something out." : true;
+}
+function typeProgress(ty) {
+  const all = PACKET.items.filter(x => (x.item_type || "rule") === ty && !x.practice);
+  const done = all.filter(x => S.answers[x.id] && anchorDone(x, S.answers[x.id]) === true).length;
+  return done + " of " + all.length + " done";
+}
+function sessionMinutes() { const s = S.sessions[S.sessions.length - 1]; return s && !s.end ? Math.round((Date.now() - Date.parse(s.start)) / 60000) : 0; }
+
+// ---------- checker mock-ups (drawn here, not screenshots) ----------
+function mockRadio(label, on) { const r = el("div", "mk-opt" + (on ? " mk-on" : "")); r.append(el("span", "mk-radio"), el("span", "", label), el("span", "mk-i", "i"), el("span", "mk-more", "More info")); return r; }
+function mockButtons() { const r = el("div", "mk-btns"); r.append(el("span", "mk-back", "\u2039 Back"), el("span", "mk-next", "Next \u203a")); return r; }
+function mockPage(title, q, opts, on, n) {
+  const w = el("div", "mk-page"); w.append(el("div", "mk-step", n), el("div", "mk-title", title), el("div", "mk-q", q));
+  opts.forEach(o => w.append(mockRadio(o, o === on))); w.append(mockButtons()); return w;
+}
+function mockLegend() {
+  const t = el("table", "qa");
+  const row = (icon, text) => { const r = el("tr"); const a = el("td"); a.style.width = "34%"; a.append(icon); r.append(a, el("td", "", text)); t.append(r); };
+  row(mockRadio("Option", false), "One question per page. Tick the option the sheet gives. Some pages allow several ticks; tick all the sheet lists.");
+  const i = el("span"); i.append(el("span", "mk-i", "i"), el("span", "mk-more", "More info")); row(i, "Explains the option. You may read it, but do not change the sheet's answer because of it.");
+  row(mockButtons(), "Next goes to the following page. Back returns one page. The last page lists the obligations that may apply.");
+  return t;
+}
+
+// ---------- attachment store (IndexedDB, kept in this browser until downloaded) ----------
+const MEM = new Map();
+function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open("kpai-study-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function putFile(k, blob) { try { const db = await idb(); await new Promise((res, rej) => { const tx = db.transaction("f", "readwrite"); tx.objectStore("f").put(blob, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { MEM.set(k, blob); return true; } }
+async function getFile(k) { if (MEM.has(k)) return MEM.get(k); try { const db = await idb(); return await new Promise((res) => { const r = db.transaction("f").objectStore("f").get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { return null; } }
+
+// ---------- minimal ZIP writer (stored, no compression) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(d) { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const parts = [], central = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const f of files) {
+    const name = new TextEncoder().encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const head = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(name.length), ...u16(0)]);
+    parts.push(head, name, f.data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+    off += head.length + name.length + sz;
+  }
+  const cdSize = central.reduce((s, x) => s + x.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...central, end], { type: "application/zip" });
+}
+
+document.getElementById("startOverLink").onclick = e => { e.preventDefault(); startOver(); };
+if (PHONE) document.getElementById("startOverLink").textContent = "Start over (erase my answers on " + WHERE + ")";
+S.step = 0;   // always open on the welcome screen, which offers to continue or start over
+const _peek = location.hash.match(/step=(\d+)/); if (_peek) S.step = Math.min(+_peek[1], STEPS.length - 1);   // preview a screen: file.html#step=3
+render();
+</script>
+</body>
+</html>
